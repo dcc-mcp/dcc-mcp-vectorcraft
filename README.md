@@ -1,0 +1,117 @@
+# DCC-MCP VectorCraft adapter candidate
+
+This unpublished Python package integrates the official
+[VectorCraft](https://github.com/storytold/vectorcraft) headless MCP server with
+DCC-MCP Core's lifecycle, readiness, discovery and Skills. It keeps the native
+vector engine and official SDK; no Rust/JS features are rewritten and no vendor
+binary is shipped. There is no PyPI project registration, upload or release.
+
+## Scope
+
+The server owns one persistent native document session. It discovers the
+installed MCP tool schemas, exposes them through `vectorcraft-core`, and allows
+the reviewed vector workflow: create, draw shapes/paths, inspect, save a native
+`.vectorcraft`, reopen it in a new session, and export a single SVG/PNG artboard.
+Generic commands, scripts, plug-ins, UI operations and other exports remain
+outside this candidate's execution policy. Discovery is broader than execution.
+
+The official v0.16.0 command contract was checked at source commit
+[`10190753ef356ce8de7592626bcb99fd69db467c`](https://github.com/storytold/vectorcraft/tree/10190753ef356ce8de7592626bcb99fd69db467c).
+Compatibility is determined by the actual native handshake and schemas; the
+adapter does not reject a host merely because its version differs. Runtime
+qualification evidence is separate from source inspection and unit tests.
+
+## Use an existing DCC-MCP Runtime profile
+
+VectorCraft has no embedded Python. Add this package to an already approved
+shared DCC-MCP Runtime profile; do not install a Python interpreter per product
+or change a running shared runtime. For source development, use an isolated
+environment with `python -m pip install -e '.[dev]'`. Python 3.10+ is required
+by the official MCP SDK; Core stays on the tested `>=0.20.44,<0.21.0` line.
+
+`dcc-mcp-vectorcraft doctor --cli /absolute/path/vectorcraft-cli` only locates
+the executable. A hint is not provenance or a native/GUI connection. Discovery
+uses an explicit CLI, `VECTORCRAFT_CLI`, PATH, a bounded official Launcher
+`installed.json` location hint, then platform locations. An invalid explicit
+path never falls back. Launcher retains installation/update ownership.
+On macOS the upstream `.app` contains the GUI only; the separately supplied CLI
+must be configured explicitly or placed on PATH. The adapter does not invent a
+CLI inside that application bundle.
+
+Create a dedicated task-owned output directory, then run:
+
+```sh
+dcc-mcp-vectorcraft serve --cli /absolute/path/vectorcraft-cli --workspace /work/vector-output
+```
+
+The adapter uses the official SDK with exactly `mcp --headless
+--automation-read-root <private-dir> --automation-write-root <private-dir>`.
+It never uses upstream's default port-7979 auto-attach/fallback behavior.
+Core identity is `standalone` with no GUI PID; native MCP initialization and
+schema discovery must succeed before Core advertises readiness. No gateway
+failover or shared-daemon update is enabled by this candidate's CLI.
+
+Through Core, call `load_skill` with `skill_name: vectorcraft-core`. The loaded
+tools are `vectorcraft_core__native_tools`, `vectorcraft_core__native_describe`
+and `vectorcraft_core__native_call`. A native call has this shape:
+
+```json
+{"name":"run_command","arguments":{"command":"file.new","params":{"width":320,"height":200}}}
+```
+
+Save with `{"name":"save_file","arguments":{"path":"sample.vectorcraft"}}`.
+Paths are logical basenames, not arbitrary native filesystem paths. The result
+contains the native reply plus a publication receipt with path, bytes and SHA-256.
+The native save's compression preference is preserved; readers must detect
+gzip rather than assume uncompressed JSON.
+
+For a new Core service, stage a saved input explicitly:
+
+```python
+from dcc_mcp_vectorcraft import VectorCraftMcpServer
+
+server = VectorCraftMcpServer(
+    cli="/absolute/path/vectorcraft-cli",
+    workspace="/work/new-output",
+    input_paths={"saved.vectorcraft": "/work/vector-output/sample.vectorcraft"},
+)
+handle = server.start(install_atexit_hook=False)
+# Call open_file with path "saved.vectorcraft" through Core's loaded Skill.
+# Always stop the service and its owned native child when finished.
+server.stop()
+```
+
+## File and failure boundaries
+
+Each session creates a unique private workspace child. Input staging accepts
+bounded regular files and records SHA-256. Native paths are rewritten to that
+private child; saves and exports publish new files with POSIX `dir_fd`,
+`O_NOFOLLOW` and `O_EXCL`, never overwriting existing output. Mutations and
+input staging fail closed on Windows, before native edits, because this
+publication contract is unavailable. Read-only doctor/schema inspection is
+separate from output qualification.
+
+The official automation roots check a path before opening it and explicitly
+do not guard against another process swapping links in the meantime. They are
+command file-access restrictions, **not an OS sandbox**. Keep output directories
+private to the task and do not share them with untrusted writers. This adapter
+does not broaden native roots to a home directory or bind an existing desktop.
+
+Native calls are serialized. A timeout, incomplete response or failed output
+publication makes the session indeterminate and stops reuse. No edit is
+automatically retried or replayed. Preserve the private artifact and inspect
+the result before beginning a new workflow.
+
+## Development and licensing
+
+Run `python -m pytest`, `ruff check src tests` and `ruff format --check src tests`.
+Unit tests use a real stdio fake child and the installed Core, without vendor
+software, GUI, network, credentials or paid services. Native acceptance is a
+separate explicit job with pinned official artifact provenance and independent
+JSON/XML/pixel oracles. Passing unit tests does not prove that native job ran.
+
+Adapter code is MIT. Upstream application source is separately MIT OR Apache-2.0
+at the inspected tag; upstream NOTICE and third-party fonts, codecs, media,
+marks and service terms remain separate. This package does not claim the whole
+upstream bundle is free to redistribute or provide Photoshop/Illustrator binary
+compatibility, ICC/OCIO color equivalence or GUI acceptance.

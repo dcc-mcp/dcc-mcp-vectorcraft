@@ -1,0 +1,34 @@
+name: Docs contract
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: Docs contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check documentation contract
+        run: >-
+          python -c
+          "import pathlib, sys, urllib.request;
+          target = pathlib.Path('docs_lint.py');
+          target.write_bytes(urllib.request.urlopen(
+          'https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/docs_lint.py',
+          timeout=30).read());
+          sys.argv = ['docs_lint.py', 'README.md', '--check-symbols', '--fail-on', 'warning'];
+          exec(compile(target.read_bytes(), str(target), 'exec'), {'__name__': '__main__'})"

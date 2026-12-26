@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -e ".[dev]" "dcc-mcp-core==0.20.44"
+      - run: python -m pip install -e ".[dev]" "dcc-mcp-core==0.22.2"
       - run: python -m pytest -p no:cacheprovider
 
   package:
@@ -69,7 +69,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: dcc-mcp/dcc-mcp-pdfcraft
-          ref: efc97e31929901fa680d358f9a9b4d25b44e87a3
+          ref: 63e2cbd35c5b25a3b79b3fdedfcbd84c0c64fe5d
           path: pdfcraft-proof
       - uses: actions/setup-python@v6
         with:

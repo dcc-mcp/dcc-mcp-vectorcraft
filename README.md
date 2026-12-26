@@ -58,8 +58,12 @@ the reviewed vector workflow: create, draw shapes/paths, inspect, save a native
 Generic commands, scripts, plug-ins, UI operations and other exports remain
 outside this candidate's execution policy. Discovery is broader than execution.
 
-The official v0.16.0 command contract was checked at source commit
-[`10190753ef356ce8de7592626bcb99fd69db467c`](https://github.com/storytold/vectorcraft/tree/10190753ef356ce8de7592626bcb99fd69db467c).
+The official v0.27.0 release artifact and command contract were checked at source commit
+[`afcec8a0331eda50a9f2fd5063b6bf8b846bb099`](https://github.com/storytold/vectorcraft/tree/afcec8a0331eda50a9f2fd5063b6bf8b846bb099).
+See [docs/runtime-qualification.json](docs/runtime-qualification.json) for the
+pinned release metadata, RFC-0052 headless audit summary, and RFC-0090
+confinement audit. That file explicitly separates release metadata verification
+from live Linux native CI qualification.
 Compatibility is determined by the actual native handshake and schemas; the
 adapter does not reject a host merely because its version differs. Runtime
 qualification evidence is separate from source inspection and unit tests.
@@ -89,7 +93,16 @@ dcc-mcp-vectorcraft serve --cli /absolute/path/vectorcraft-cli --workspace /work
 
 The adapter uses the official SDK with exactly `mcp --headless
 --automation-read-root <private-dir> --automation-write-root <private-dir>`.
-It never uses upstream's default port-7979 auto-attach/fallback behavior.
+Per the RFC-0090 audit of upstream v0.27.0
+([apps/vectorcraft-cli/src/main.rs](https://github.com/storytold/vectorcraft/blob/v0.27.0/apps/vectorcraft-cli/src/main.rs)),
+plain `vectorcraft-cli mcp` still uses `LiveBackend` (desktop connection file
+and default launch behavior), `--connect` remains available as a deprecated
+unverified path, `--headless` without roots runs unconfined with user stores,
+and providing only one root flag grants no access for the omitted kind instead
+of refusing startup. Passing both explicit roots forces headless mode, disables
+the plug-in store, and calls `confine_process` across process threads.
+This adapter therefore never omits `--headless` or either root flag, and never
+uses upstream's default port-7979 auto-attach/fallback behavior.
 Core identity is `standalone` with no GUI PID; native MCP initialization and
 schema discovery must succeed before Core advertises readiness. No gateway
 failover or shared-daemon update is enabled by this candidate's CLI.

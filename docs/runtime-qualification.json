@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "adapter": "dcc-mcp-vectorcraft",
+  "adapter_version": "0.1.0.dev0",
+  "core_requirement": "dcc-mcp-core>=0.22.2,<0.23.0",
+  "status": "source_audited_pending_native_run",
+  "upstream": {
+    "repository": "storytold/vectorcraft",
+    "tag": "v0.27.0",
+    "source_commit": "afcec8a0331eda50a9f2fd5063b6bf8b846bb099",
+    "published_at": "2026-12-21T13:14:38Z",
+    "release_url": "https://github.com/storytold/vectorcraft/releases/tag/v0.27.0",
+    "archive": "vectorcraft-0.27.0-linux-x86_64.tar.gz",
+    "archive_bytes": 257403200,
+    "archive_sha256": "1d1beaa36fb701c503a2b4973bd9d9a402f355779b6b688e3755a8483a2e18f7",
+    "checksum_file": "SHA256SUMS.txt",
+    "checksum_file_bytes": 5379,
+    "checksum_file_sha256": "2a8f36fb689271fd8d6f345bb91b01a026561bbcb466ca45960529fcb58d3a70",
+    "cli_member": null,
+    "cli_bytes": null,
+    "cli_sha256": null
+  },
+  "confinement_audit": {
+    "rfc": "RFC-0090",
+    "reference": "https://github.com/storytold/craft-contrib/blob/main/rfcs/0090-rule-18-connected-agents.md",
+    "inspected_source": "apps/vectorcraft-cli/src/main.rs@v0.27.0",
+    "plain_mcp_uses_live_backend": true,
+    "deprecated_connect_flag_present": true,
+    "headless_without_roots_unconfined": true,
+    "single_root_refuses_startup": false,
+    "both_roots_confine_process": true,
+    "allow_plugin_grants_rejected_with_roots": true,
+    "adapter_launch_args": [
+      "mcp",
+      "--headless",
+      "--automation-read-root",
+      "<private-dir>",
+      "--automation-write-root",
+      "<private-dir>"
+    ]
+  },
+  "headless_parity_audit": {
+    "rfc": "RFC-0052",
+    "reference": "https://github.com/storytold/vectorcraft/blob/main/docs/progress/ui-parity-transform-headless-audit.md",
+    "inspected_commit": "6c652656fb1b1a3f2ffbbd9981a145e3f45a8fa0",
+    "present_in_v0_27_0_tag": false,
+    "transform_table_rows": 23,
+    "transform_table_breakdown": {
+      "yes": 4,
+      "partial_window": 12,
+      "no_window": 7
+    },
+    "summary_totals": {
+      "total_rows": 378,
+      "yes": 4,
+      "no": 7,
+      "no_window": 7,
+      "no_os": 0,
+      "no_engine_gap": 0,
+      "partial": 13,
+      "unknown": 354
+    }
+  },
+  "verification": {
+    "unit_tests_cover_fake_stdio_only": true,
+    "native_handshake_verified": false,
+    "native_roundtrip_verified": false,
+    "native_qualification_workflow": ".github/workflows/ci.yml#native",
+    "gui_verified": false,
+    "icc_assignment_verified": false,
+    "ocio_verified": false,
+    "pypi_released": false,
+    "note": "Release tarball and SHA256SUMS.txt digests are verified from GitHub release metadata for v0.27.0. Extracted CLI binary hash and live MCP save/reopen/export/PdfCraft handoff require executing the Linux native CI job."
+  }
+}

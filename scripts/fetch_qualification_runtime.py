@@ -12,13 +12,13 @@ import tarfile
 import tempfile
 from pathlib import Path, PurePosixPath
 
-TAG = "v0.16.0"
-COMMIT = "10190753ef356ce8de7592626bcb99fd69db467c"
-ARCHIVE = "vectorcraft-0.16.0-linux-x86_64.tar.gz"
-ARCHIVE_SHA = "651fac17255271ad1dbc8ba1e8287db9f28e529ba9a14dd0383eca93a2cc5aa6"
-SUMS_SHA = "e50cd52d5ba38a713bb283df8deb790d2963b2b1f4bc1b49b568a3900d37dfef"
-MAX_ARCHIVE = 150 * 1024 * 1024
-MAX_CLI = 256 * 1024 * 1024
+TAG = "v0.27.0"
+COMMIT = "afcec8a0331eda50a9f2fd5063b6bf8b846bb099"
+ARCHIVE = "vectorcraft-0.27.0-linux-x86_64.tar.gz"
+ARCHIVE_SHA = "1d1beaa36fb701c503a2b4973bd9d9a402f355779b6b688e3755a8483a2e18f7"
+SUMS_SHA = "2a8f36fb689271fd8d6f345bb91b01a026561bbcb466ca45960529fcb58d3a70"
+MAX_ARCHIVE = 320 * 1024 * 1024
+MAX_CLI = 384 * 1024 * 1024
 
 
 def digest(path):

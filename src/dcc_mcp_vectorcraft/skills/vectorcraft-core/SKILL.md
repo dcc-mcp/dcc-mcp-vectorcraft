@@ -2,7 +2,7 @@
 name: vectorcraft-core
 description: Discover and call a reviewed native headless VectorCraft workflow through live MCP schemas.
 license: MIT
-compatibility: "VectorCraft CLI with the discovered tools; dcc-mcp-core >=0.20.44,<0.21.0"
+compatibility: "VectorCraft CLI with the discovered tools; dcc-mcp-core >=0.22.2,<0.23.0"
 allowed-tools: "python"
 metadata:
   dcc-mcp:
